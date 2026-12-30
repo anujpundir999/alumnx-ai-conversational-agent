@@ -1,0 +1,31 @@
+services:
+  - type: web
+    name: alumnx-fde-backend
+    runtime: docker
+    dockerfilePath: ./backend/Dockerfile
+    dockerContext: .
+    healthCheckPath: /health
+    plan: free
+    envVars:
+      - key: APP_ENV
+        value: production
+      - key: GEMINI_API_KEY
+        sync: false
+      - key: ALUMNX_MCP_URL
+        sync: false
+      - key: DATABASE_URL
+        sync: false
+      - key: AUTH_SECRET_KEY
+        generateValue: true
+      - key: GEMINI_MODEL
+        value: gemini-3.1-flash-lite
+      - key: GEMINI_INPUT_COST_PER_1M_USD
+        value: "0.10"
+      - key: GEMINI_OUTPUT_COST_PER_1M_USD
+        value: "0.40"
+      - key: USD_TO_INR_RATE
+        value: "86.0"
+      - key: CORS_ORIGINS
+        sync: false
+      - key: RAG_RELEVANCE_THRESHOLD
+        value: "0.25"
