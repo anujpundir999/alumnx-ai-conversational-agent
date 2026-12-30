@@ -1,0 +1,53 @@
+# =========================================
+# Local-only / sensitive project files
+# =========================================
+PRD.md
+.env
+.env.*
+!.env.example
+resume/
+
+# =========================================
+# Python / Backend
+# =========================================
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+.venv/
+venv/
+env/
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+*.egg-info/
+dist/
+build/
+chroma_db/
+backend/chroma_data/
+*.sqlite3
+*.db
+
+# =========================================
+# Node / Frontend (Next.js)
+# =========================================
+node_modules/
+.next/
+out/
+coverage/
+*.tsbuildinfo
+next-env.d.ts
+npm-debug.log*
+yarn-debug.log*
+pnpm-debug.log*
+
+# =========================================
+# OS / IDE / Logs
+# =========================================
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+*.log
+.tmp/
