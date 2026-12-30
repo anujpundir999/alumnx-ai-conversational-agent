@@ -17,3 +17,4 @@ def setup_logging(level: str = "INFO") -> None:
     # Reduce noisy third-party loggers.
     for noisy in ("httpx", "httpcore", "chromadb", "urllib3"):
         logging.getLogger(noisy).setLevel(logging.WARNING)
+    logging.getLogger("chromadb.telemetry.product.posthog").setLevel(logging.CRITICAL)
