@@ -7,19 +7,18 @@ from typing import Any
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
-from slowapi import Limiter, _rate_limit_exceeded_handler
+from slowapi import _rate_limit_exceeded_handler
 from slowapi.errors import RateLimitExceeded
-from slowapi.util import get_remote_address
 
+from app.api import analytics, auth, chat, conversations
 from app.core.config import get_settings
 from app.core.logging import setup_logging
 from app.db.session import check_db_connectivity, dispose_engine
+from app.rag.retriever import get_hybrid_retriever
 
 settings = get_settings()
 setup_logging(settings.log_level)
 logger = logging.getLogger(__name__)
-
-limiter = Limiter(key_func=get_remote_address)
 
 
 @asynccontextmanager
@@ -31,6 +30,12 @@ async def lifespan(_: FastAPI):
         settings.app_env,
         settings.gemini_model,
     )
+    # Warm up embedded ChromaDB + BM25 index idempotently on startup
+    try:
+        retriever = get_hybrid_retriever()
+        retriever.initialize()
+    except Exception as exc:
+        logger.warning("Startup RAG warm-up deferred: %s", exc)
     yield
     await dispose_engine()
     logger.info("Shutdown complete.")
@@ -47,7 +52,7 @@ def create_app() -> FastAPI:
         lifespan=lifespan,
     )
 
-    app.state.limiter = limiter
+    app.state.limiter = chat.limiter
     app.add_exception_handler(RateLimitExceeded, _rate_limit_exceeded_handler)
 
     app.add_middleware(
@@ -57,6 +62,11 @@ def create_app() -> FastAPI:
         allow_methods=["*"],
         allow_headers=["*"],
     )
+
+    app.include_router(auth.router)
+    app.include_router(conversations.router)
+    app.include_router(chat.router)
+    app.include_router(analytics.router)
 
     @app.get("/health", tags=["system"])
     async def health_check() -> JSONResponse:
